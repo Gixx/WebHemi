@@ -5,14 +5,20 @@
 From the hub root:
 
 ```bash
-make cert    # once: *.webhemi.local PKCS#12 signed by Symfony CA
+make         # help (default when no target is given)
+make setup   # once: npm/composer, DB create+migrate+seed, HTTPS cert
 make up      # Storybook + UI watch/sync + Symfony HTTPS
 make status
 make down
+make cert    # regenerate *.webhemi.local PKCS#12 if needed
 make test php   # PHPUnit
 make test ui    # typecheck, lint, Storybook Vitest, Chromatic
 make test       # both
 ```
+
+`make setup` is idempotent: it installs UI and PHP dependencies, runs `importmap:install`, creates `webhemi_dev` if needed, migrates, seeds, and generates the p12 when missing.
+
+If `make up` fails, the last lines of the relevant log under `.dev/logs/` are printed (for example `ui-sync-initial.log`).
 
 ### Chromatic token (for `make test ui`)
 
@@ -66,9 +72,17 @@ If the p12 is missing, `make up` generates it automatically.
 
 ### Firefox
 
-Import `$HOME/.config/symfony-cli/certs/rootCA.pem` under
+Import the Symfony CA (`rootCA.pem`) under
 Settings → Privacy & Security → Certificates → Authorities → Import
 (trust for websites). Or enable `security.enterprise_roots.enabled` in `about:config`.
+
+CA location (Symfony CLI 5.17+):
+
+- macOS: `$HOME/Library/Application Support/symfony-cli/certs/rootCA.pem`
+- Linux: `$HOME/.config/symfony-cli/certs/rootCA.pem`
+- Legacy: `$HOME/.symfony5/certs/rootCA.pem`
+
+`make cert` / `make up` look in these directories automatically.
 
 ## Why `/` is JSON
 
@@ -131,5 +145,6 @@ make sync-ui
 
 - PHP ≥ 8.4, Composer, Symfony CLI (`symfony`), OpenSSL
 - Node/npm (Storybook + UI build)
-- Seeded PHP app: see `webhemi-php/README.md`
-- `symfony server:ca:install` once
+- MariaDB/MySQL for `webhemi_dev` (see `webhemi-php/.env`)
+- `make setup` once after clone
+- `symfony server:ca:install` once (macOS may ask for your password to trust the CA)

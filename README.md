@@ -76,7 +76,8 @@ git submodule update --init --recursive
 ### One-command local stack
 
 ```bash
-# once: install deps + seed PHP (see webhemi-php/README.md)
+make          # help (default)
+make setup    # once: npm/composer, DB migrate+seed, HTTPS cert
 make up       # Storybook + UI watch→sync + Symfony
 make status
 make down
@@ -92,7 +93,7 @@ make test ui  # typecheck, lint, Storybook Vitest, Chromatic
 | https://www.webhemi.local:8000/login | Frontend (site) login stub |
 | https://www.webhemi.local:8000/ | Site JSON stub (by design) |
 
-Custom hosts and certificate: [`docs/local-dev.md`](docs/local-dev.md). First time: `make cert` (or `symfony server:ca:install` then `make cert`).
+Custom hosts and certificate: [`docs/local-dev.md`](docs/local-dev.md). First time: `make setup` (includes `make cert`). Trust the local CA once with `symfony server:ca:install`.
 
 ### UI / PHP / JS separately
 

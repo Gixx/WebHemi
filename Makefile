@@ -1,4 +1,6 @@
-.PHONY: up down status sync-ui cert test help php ui
+.DEFAULT_GOAL := help
+
+.PHONY: help setup up down status sync-ui cert test php ui
 
 # Extra goals for `make test php` / `make test ui` (no-op targets).
 php ui:
@@ -7,6 +9,8 @@ php ui:
 help:
 	@echo "WebHemi hub — local development"
 	@echo ""
+	@echo "  make            Show this help"
+	@echo "  make setup      Install deps, create/migrate/seed DB, generate HTTPS cert"
 	@echo "  make up         Start Storybook, UI watch→sync, Symfony HTTPS (p12)"
 	@echo "  make down       Stop all of the above"
 	@echo "  make status     Show process status"
@@ -15,6 +19,8 @@ help:
 	@echo "  make test       Run PHP + UI tests"
 	@echo "  make test php   PHPUnit (webhemi-php)"
 	@echo "  make test ui    typecheck, lint, Storybook Vitest, Chromatic"
+	@echo ""
+	@echo "First time: make setup && make up"
 	@echo ""
 	@echo "Node/npm only in webhemi-ui. webhemi-php stays Composer + AssetMapper."
 	@echo "Chromatic needs CHROMATIC_PROJECT_TOKEN in hub .env (see docs/local-dev.md)."
@@ -26,6 +32,9 @@ help:
 	@echo "  Site       https://www.webhemi.local:8000/"
 	@echo "  Site API   https://www.webhemi.local:8000/api/site"
 	@echo "  See docs/local-dev.md for hosts + certificate setup"
+
+setup:
+	@bash scripts/dev/setup.sh
 
 up:
 	@bash scripts/dev/up.sh
