@@ -15,7 +15,7 @@ help:
 	@echo "  make down       Stop all of the above"
 	@echo "  make status     Show process status"
 	@echo "  make sync-ui    One-shot UI build + sync into webhemi-php"
-	@echo "  make cert       Generate *.webhemi.local PKCS#12 (Symfony CA)"
+	@echo "  make cert       Trust Symfony CA + generate *.webhemi.local PKCS#12"
 	@echo "  make test       Run PHP + UI tests"
 	@echo "  make test php   PHPUnit (webhemi-php)"
 	@echo "  make test ui    typecheck, lint, Storybook Vitest, Chromatic"

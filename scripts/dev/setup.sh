@@ -20,6 +20,7 @@ need npm
 need php
 need composer
 need openssl
+need symfony
 
 cd "$ROOT"
 
@@ -52,10 +53,12 @@ fi
 (cd "$ROOT/webhemi-php" && php bin/console app:seed -n)
 
 if [[ ! -f "$P12" ]]; then
-  echo "[setup] generating *.${DOMAIN} certificate..."
+  echo "[setup] trusting Symfony CA and generating *.${DOMAIN} certificate..."
   bash "$ROOT/scripts/dev/generate-cert.sh"
 else
   echo "[setup] certificate already present: $P12"
+  echo "[setup] ensuring Symfony local CA is trusted..."
+  bash "$ROOT/scripts/dev/generate-cert.sh" --ca-only
 fi
 
 echo
@@ -64,5 +67,4 @@ echo "  Login:  https://127.0.0.1:8000/admin/login"
 echo "  Admin:  admin@webhemi.local / admin"
 echo
 echo "Optional once per machine:"
-echo "  symfony server:ca:install     # trust local HTTPS in the browser (may ask for a password)"
 echo "  hosts entries for ${DOMAIN}   # see docs/local-dev.md"

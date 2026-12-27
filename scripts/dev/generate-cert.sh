@@ -1,10 +1,17 @@
 #!/usr/bin/env bash
-# Generate a wildcard PKCS#12 cert for *.webhemi.local signed by Symfony CLI CA.
+# Trust the Symfony local CA, then generate a wildcard PKCS#12 for *.webhemi.local.
+# Usage:
+#   generate-cert.sh           # trust CA + write p12
+#   generate-cert.sh --ca-only # trust CA only
 set -euo pipefail
 
 DOMAIN="${DOMAIN:-webhemi.local}"
 PHP_ROOT="$(cd "$(dirname "$0")/../../webhemi-php" && pwd)"
 CERT_DIR="$PHP_ROOT/var/certs"
+CA_ONLY=0
+if [[ "${1:-}" == "--ca-only" ]]; then
+  CA_ONLY=1
+fi
 
 # Symfony CLI v5.17+ uses the OS config dir; older installs keep ~/.symfony5.
 # Linux: ~/.config/symfony-cli  macOS: ~/Library/Application Support/symfony-cli
@@ -28,32 +35,37 @@ resolve_ca_dir() {
   return 1
 }
 
-CA_DIR="$(resolve_ca_dir || true)"
-if [[ -z "$CA_DIR" ]]; then
-  echo "Symfony local CA not found. Installing..."
-  if ! symfony server:ca:install; then
-    # ca:install writes the PEM files even when trust-store registration needs sudo.
-    CA_DIR="$(resolve_ca_dir || true)"
-    if [[ -z "$CA_DIR" ]]; then
-      echo "Could not create the Symfony local CA." >&2
-      echo "Run this in a terminal (it may ask for your password):" >&2
-      echo "  symfony server:ca:install" >&2
-      exit 1
-    fi
-    echo "CA files created, but the OS trust-store install failed."
-    echo "HTTPS will work; browsers may warn until you run: symfony server:ca:install"
-  else
-    CA_DIR="$(resolve_ca_dir || true)"
-    if [[ -z "$CA_DIR" ]]; then
-      echo "symfony server:ca:install finished, but rootCA.pem was not found." >&2
-      echo "Looked in:" >&2
-      ca_candidates >&2
-      exit 1
-    fi
+ensure_ca_trusted() {
+  if ! command -v symfony >/dev/null 2>&1; then
+    echo "Symfony CLI (symfony) is required to install the local HTTPS CA." >&2
+    exit 1
   fi
-fi
 
-echo "Using Symfony CA: $CA_DIR"
+  echo "Trusting Symfony local CA (may ask for your password)..."
+  if ! symfony server:ca:install; then
+    echo "Could not trust the Symfony local CA in the OS trust store." >&2
+    echo "Run this in a terminal and enter your password if asked:" >&2
+    echo "  symfony server:ca:install" >&2
+    echo "Then re-run: make cert" >&2
+    exit 1
+  fi
+
+  CA_DIR="$(resolve_ca_dir || true)"
+  if [[ -z "$CA_DIR" ]]; then
+    echo "symfony server:ca:install finished, but rootCA.pem was not found." >&2
+    echo "Looked in:" >&2
+    ca_candidates >&2
+    exit 1
+  fi
+  echo "Using Symfony CA: $CA_DIR"
+}
+
+ensure_ca_trusted
+
+if [[ "$CA_ONLY" -eq 1 ]]; then
+  echo "Symfony local CA is trusted."
+  exit 0
+fi
 
 mkdir -p "$CERT_DIR"
 
@@ -91,3 +103,4 @@ openssl x509 -in "${CERT_DIR}/${DOMAIN}.crt" -noout -ext subjectAltName
 echo
 echo "Start with: make up"
 echo "Or: symfony serve -d --dir=webhemi-php --p12=webhemi-php/var/certs/${DOMAIN}.p12"
+echo "Restart the browser if it still shows a certificate warning."

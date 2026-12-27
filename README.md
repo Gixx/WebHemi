@@ -93,7 +93,7 @@ make test ui  # typecheck, lint, Storybook Vitest, Chromatic
 | https://www.webhemi.local:8000/login | Frontend (site) login stub |
 | https://www.webhemi.local:8000/ | Site JSON stub (by design) |
 
-Custom hosts and certificate: [`docs/local-dev.md`](docs/local-dev.md). First time: `make setup` (includes `make cert`). Trust the local CA once with `symfony server:ca:install`.
+Custom hosts and certificate: [`docs/local-dev.md`](docs/local-dev.md). First time: `make setup` (includes `make cert`, which trusts the Symfony local CA).
 
 ### UI / PHP / JS separately
 

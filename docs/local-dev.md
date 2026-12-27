@@ -10,7 +10,7 @@ make setup   # once: npm/composer, DB create+migrate+seed, HTTPS cert
 make up      # Storybook + UI watch/sync + Symfony HTTPS
 make status
 make down
-make cert    # regenerate *.webhemi.local PKCS#12 if needed
+make cert    # trust Symfony CA + regenerate *.webhemi.local PKCS#12
 make test php   # PHPUnit
 make test ui    # typecheck, lint, Storybook Vitest, Chromatic
 make test       # both
@@ -45,15 +45,7 @@ Certificate files live under `webhemi-php/var/certs/` (gitignored via `var/`).
 
 ## HTTPS certificate (`*.webhemi.local`)
 
-Same flow as the archived monolith docs:
-
-1. Trust Symfony local CA (once per machine):
-
-```bash
-symfony server:ca:install
-```
-
-2. Generate wildcard p12:
+`make cert` trusts the Symfony local CA (`symfony server:ca:install`, may ask for your password) and writes the wildcard p12:
 
 ```bash
 make cert
@@ -62,27 +54,15 @@ make cert
 
 SAN includes: `webhemi.local`, `*.webhemi.local`, `localhost`, `127.0.0.1`.
 
-3. `make up` starts:
+`make setup` and `make up` also trust the CA. Restart the browser after the first successful trust.
+
+Then `make up` starts:
 
 ```bash
 symfony serve -d --dir=webhemi-php --p12=webhemi-php/var/certs/webhemi.local.p12
 ```
 
-If the p12 is missing, `make up` generates it automatically.
-
-### Firefox
-
-Import the Symfony CA (`rootCA.pem`) under
-Settings → Privacy & Security → Certificates → Authorities → Import
-(trust for websites). Or enable `security.enterprise_roots.enabled` in `about:config`.
-
-CA location (Symfony CLI 5.17+):
-
-- macOS: `$HOME/Library/Application Support/symfony-cli/certs/rootCA.pem`
-- Linux: `$HOME/.config/symfony-cli/certs/rootCA.pem`
-- Legacy: `$HOME/.symfony5/certs/rootCA.pem`
-
-`make cert` / `make up` look in these directories automatically.
+If the p12 is missing, `make up` generates it automatically. Chrome uses the macOS trust store after `make cert`.
 
 ## Why `/` is JSON
 
@@ -141,10 +121,17 @@ make sync-ui
 
 **Use Make now** for UI↔PHP sync ergonomics. Consider DDEV later for containerized PHP/DB.
 
+## Browser testing (Playwright MCP)
+
+The hub ships [`.cursor/mcp.json`](../.cursor/mcp.json) with the Playwright MCP server. Cursor Agent can then open Chrome, click through Storybook and the admin UI, and read console/network output.
+
+- Uses installed Google Chrome (`--browser=chrome`)
+- After clone or config change: `cursor-agent mcp enable playwright` (or approve the server in Cursor)
+
 ## Prerequisites
 
 - PHP ≥ 8.4, Composer, Symfony CLI (`symfony`), OpenSSL
 - Node/npm (Storybook + UI build)
+- Google Chrome (Playwright MCP browser tests)
 - MariaDB/MySQL for `webhemi_dev` (see `webhemi-php/.env`)
-- `make setup` once after clone
-- `symfony server:ca:install` once (macOS may ask for your password to trust the CA)
+- `make setup` once after clone (trusts the Symfony CA; macOS may ask for your password)

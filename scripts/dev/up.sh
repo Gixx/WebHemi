@@ -94,10 +94,12 @@ start_bg ui-watch \
       --debounce 400
   '
 
-# Ensure wildcard cert exists (*.webhemi.local)
+# Trust the Symfony CA and ensure the wildcard cert exists (*.webhemi.local)
 if [[ ! -f "$P12" ]]; then
   echo "[cert] missing $P12 — generating..."
   bash "$ROOT/scripts/dev/generate-cert.sh"
+else
+  bash "$ROOT/scripts/dev/generate-cert.sh" --ca-only
 fi
 
 if command -v symfony >/dev/null 2>&1; then
