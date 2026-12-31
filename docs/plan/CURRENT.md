@@ -2,7 +2,7 @@
 
 > **For new chat sessions:** read this file first.  
 > Detailed ADRs / notes remain under `docs/plan/` for history; **status and next work are only maintained here.**  
-> Last updated: 2026-10-27 (API-first themes ADR).
+> Last updated: 2026-12-31 (context menu product wiring).
 
 ---
 
@@ -18,7 +18,8 @@
 - Sites & Hosts full CRUD, ownership verify→assign, operator feedback (status bar / MessageDialog)
 - Bootstrap Doctrine migrations restored; entity `setVerification` / `setIsEnabled`
 - Admin deep links (`?window=` / `?id=`)
-- Context menu chrome (Storybook + ExplorerMenuBar icons); product `onContextMenu` wiring still open
+- Context menu chrome (Storybook + ExplorerMenuBar icons)
+- Context menu product wiring: desktop, explorer, Control Panel lists, taskbar — [Admin_Context_Menu.md](./Admin_Context_Menu.md)
 - Storybook MSW for `/admin/api`
 - RBAC baseline: protected Admin + Site Admin, empty permission seed, voter rewrite
 - Control Panel: Permissions, Roles, Users (full CRUD)
@@ -49,47 +50,43 @@ Absolute order. Every item is its own phase (no slices / sub-phases). Do in sequ
 
 Design note: Themes CP and public `/api` growth must follow [Public_Site_API_First_Themes.md](./Public_Site_API_First_Themes.md) (Twig/SPA both API-backed). Slice 5 Twig-direct render is interim until the bridge + API slices land.
 
-### Phase 1 — Context menu product wiring
-
-Wire `onContextMenu` on desktop, explorer, Sites/Hosts rows, taskbar, etc. Chrome atom already exists. Detail: [Admin_Context_Menu.md](./Admin_Context_Menu.md).
-
-### Phase 2 — Content Security Policy
+### Phase 1 — Content Security Policy
 
 NelmioSecurityBundle: report-only → enforce; nonces for AssetMapper / admin boot; later public-site policy. Detail: [Content_Security_Policy.md](./Content_Security_Policy.md).
 
-### Phase 3 — Packaging / distribution
+### Phase 2 — Packaging / distribution
 
 Zip/git release of WebHemi.PHP; document zero-Node production and `var/themes` / shipped theme paths. Aligns with [WebHemi_Architecture_and_Roadmap.md](./WebHemi_Architecture_and_Roadmap.md).
 
-### Phase 4 — Control Panel: Themes window
+### Phase 3 — Control Panel: Themes window
 
 List shipped + `var/themes`; zip upload + validation (incl. public asset allowlist rules); per-Site theme assignment. Admin theme is not an installable row. Detail: [Frontend_Sites_and_Themes.md](./Frontend_Sites_and_Themes.md) · [Public_Site_API_First_Themes.md](./Public_Site_API_First_Themes.md).
 
-### Phase 5 — Locale / multi-language folder trees
+### Phase 4 — Locale / multi-language folder trees
 
 `locale` folder type and language-tree rules (hreflang / `lang`). Detail: [Site_Content_Model.md](./Site_Content_Model.md).
 
-### Phase 6 — Folder types: gallery, file_list, filter_list
+### Phase 5 — Folder types: gallery, file_list, filter_list
 
 Index/view modes and virtual `filter_list` children after MVP folder support. Detail: [Site_Content_Model.md](./Site_Content_Model.md).
 
-### Phase 7 — Permission readonly flags
+### Phase 6 — Permission readonly flags
 
 Mark deliberate permissions readonly in API + Permissions UI; then decide default-readonly custom roles. Detail: [RBAC_Reset.md](./RBAC_Reset.md) · [Permissions_Window.md](./Permissions_Window.md).
 
-### Phase 8 — Sites list filtered for non-Admin
+### Phase 7 — Sites list filtered for non-Admin
 
 Operators without Admin see only sites they are assigned to. Detail: [RBAC_Reset.md](./RBAC_Reset.md) · [Users_Window.md](./Users_Window.md).
 
-### Phase 9 — Shared MenuBar chrome
+### Phase 8 — Shared MenuBar chrome
 
 Extract `ExplorerMenuBar` to a reusable chrome atom if other windows need it. Detail: [FileExplorer_Window.md](./FileExplorer_Window.md).
 
-### Phase 10 — Installer wizard
+### Phase 9 — Installer wizard
 
 WordPress-style first-run: language, DB, primary domain, admin user → migrations → protected main site/host with path admin; lock when done. Detail: [Installer_and_Protected_Base_Site.md](./Installer_and_Protected_Base_Site.md).
 
-### Phase 11 — webhemi-js engine
+### Phase 10 — webhemi-js engine
 
 Next.js + Payload outline; consume `@webhemi/ui`. Not blocking PHP admin work. Detail: [WebHemi_Architecture_and_Roadmap.md](./WebHemi_Architecture_and_Roadmap.md).
 
@@ -109,28 +106,28 @@ Next.js + Payload outline; consume `@webhemi/ui`. Not blocking PHP admin work. D
 | [Sites_Hosts_Full_CRUD.md](./Sites_Hosts_Full_CRUD.md) | CRUD contract (**done**) |
 | [Deep_Links.md](./Deep_Links.md) | Admin deep links (**done**) |
 | [Storybook_MSW.md](./Storybook_MSW.md) | Storybook MSW (**done**) |
-| [Permissions_Window.md](./Permissions_Window.md) | CP Permissions (**done**; readonly = Phase 7) |
+| [Permissions_Window.md](./Permissions_Window.md) | CP Permissions (**done**; readonly = Phase 6) |
 | [Roles_Window.md](./Roles_Window.md) | CP Roles (**done**) |
 | [Users_Window.md](./Users_Window.md) | CP Users (**done**) |
 | [Users_RBAC_and_My_Account.md](./Users_RBAC_and_My_Account.md) | Users permissions + My Account (**done**) |
 | [My_Account_Profile.md](./My_Account_Profile.md) | My Account personal data + Security (**done**) |
 | [Settings_Window_Access_Mode.md](./Settings_Window_Access_Mode.md) | CP Settings access mode (**done**) |
 | [Settings_Symfony_Debug_Toolbar.md](./Settings_Symfony_Debug_Toolbar.md) | Settings debug toolbar (**done**) |
-| [RBAC_Reset.md](./RBAC_Reset.md) | RBAC baseline (**done**; filters/readonly = Phases 7–8) |
-| [Admin_Context_Menu.md](./Admin_Context_Menu.md) | Context menu chrome (**done**; product wiring = Phase 1) |
-| [Installer_and_Protected_Base_Site.md](./Installer_and_Protected_Base_Site.md) | Installer + protected main (installer = Phase 10) |
+| [RBAC_Reset.md](./RBAC_Reset.md) | RBAC baseline (**done**; filters/readonly = Phases 6–7) |
+| [Admin_Context_Menu.md](./Admin_Context_Menu.md) | Context menu chrome + product wiring (**done**) |
+| [Installer_and_Protected_Base_Site.md](./Installer_and_Protected_Base_Site.md) | Installer + protected main (installer = Phase 9) |
 | [Protected_Main_Base_Guards.md](./Protected_Main_Base_Guards.md) | `is_protected` guards (**done**) |
-| [Site_Content_Model.md](./Site_Content_Model.md) | Content ADR (MVP done; locale/gallery = Phases 5–6) |
+| [Site_Content_Model.md](./Site_Content_Model.md) | Content ADR (MVP done; locale/gallery = Phases 4–5) |
 | [Site_Content_Slice1.md](./Site_Content_Slice1.md) | Schema + admin APIs (**done**) |
 | [Site_Content_Slice2.md](./Site_Content_Slice2.md) | Explorer wiring + copy + media org (**done**) |
 | [Site_Content_Slice3.md](./Site_Content_Slice3.md) | Site Settings surface (**done**) |
 | [Site_Content_Slice4.md](./Site_Content_Slice4.md) | Lexical editor (**done**) |
 | [Site_Content_Slice5.md](./Site_Content_Slice5.md) | Public routing + theme render (**done**) |
 | [Media_Library_Organization.md](./Media_Library_Organization.md) | Media DnD + site `media_ref` + delete/embed usage (**done**) |
-| [Frontend_Sites_and_Themes.md](./Frontend_Sites_and_Themes.md) | Themes seams (**done**; Themes CP = Phase 4) |
+| [Frontend_Sites_and_Themes.md](./Frontend_Sites_and_Themes.md) | Themes seams (**done**; Themes CP = Phase 3) |
 | [Public_Site_API_First_Themes.md](./Public_Site_API_First_Themes.md) | API-first public themes: SPA + Twig bridge, asset allowlist (**design**) |
-| [FileExplorer_Window.md](./FileExplorer_Window.md) | Explorer brick (**done**; MenuBar extract = Phase 9) |
-| [Content_Security_Policy.md](./Content_Security_Policy.md) | CSP plan (Phase 2) |
+| [FileExplorer_Window.md](./FileExplorer_Window.md) | Explorer brick (**done**; MenuBar extract = Phase 8) |
+| [Content_Security_Policy.md](./Content_Security_Policy.md) | CSP plan (Phase 1) |
 | [WebHemi_Architecture_and_Roadmap.md](./WebHemi_Architecture_and_Roadmap.md) | Multi-repo / dual-engine vision |
 
 When status changes, **update this file** (move a phase into Done as a short bullet, renumber Remaining from 1).

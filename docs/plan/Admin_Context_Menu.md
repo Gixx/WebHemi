@@ -1,12 +1,12 @@
 # Admin context menu (+ optional menu icons)
 
-> **Status:** slices A–B done (Storybook chrome + ExplorerMenuBar icons); C (product wiring) later.  
-> **Parent:** [CURRENT.md](./CURRENT.md) · related [FileExplorer_Window.md](./FileExplorer_Window.md) (MenuBar extract / Phase 14).  
+> **Status:** slices A–C done (Storybook chrome, ExplorerMenuBar icons, product wiring).  
+> **Parent:** [CURRENT.md](./CURRENT.md) · related [FileExplorer_Window.md](./FileExplorer_Window.md) (MenuBar extract / Phase 8).  
 > **Language:** English only.
 
 ## Intent
 
-Ship a Win98-style **context menu** (right-click) as an Admin chrome atom, Storybook-first. Product surfaces (desktop, Sites/Hosts rows, explorer, taskbar, …) each supply their own item tree later — that wiring is out of scope for the visual slice.
+Ship a Win98-style **context menu** (right-click) as an Admin chrome atom, Storybook-first. Product surfaces (desktop, Sites/Hosts rows, explorer, taskbar, …) each supply their own item tree.
 
 Also lock a gap from the explorer **window menubar**: every menu item may carry an **optional icon**. That belongs on a **shared menu-item model**, not only on context menus.
 
@@ -66,22 +66,33 @@ Invariant: `checked` / checkbox / radio ⇒ no `icon`. Implementation may type t
 1. Extend `ExplorerMenuBar` item type + CSS icon column (File → Open, Edit cut/copy/paste, etc. where glyphs already exist under `admin/assets/icons/toolbar/`).
 2. Prefer extracting shared popup/item renderer if duplication hurts; otherwise thin duplicate CSS with same class names until Phase 14 extract.
 
-### C — Product wiring (later, per surface)
+### C — Product wiring — **done**
 
-`onContextMenu` → select target if needed → open menu with surface-specific items → dismiss on outside click / Escape / scroll. Not part of A.
+`onContextMenu` → select target if needed → open menu with surface-specific items → dismiss on outside click / Escape / scroll.
 
-## Out of scope for A
+Implemented via `useAdminContextMenu` (`webhemi-ui/src/admin/chrome/ContextMenu/useAdminContextMenu.tsx`):
 
-- Full desktop/Sites/Hosts/explorer integration
+- Desktop empty area (Refresh) and site icon (Open)
+- Explorer tree, content item, empty pane; trash / media library when those locations apply
+- Control Panel lists: Sites, Hosts, Users, Roles, Permissions (row + empty New)
+- Control Panel icons (Open)
+- Taskbar task button (Restore / Minimize / Maximize / Close) and empty taskbar (Minimize All Windows)
+- Commands call existing window / explorer / shell actions; disabled/checked match the menubar and toolbars
+- Native browser menu suppressed where we own `contextmenu`
+- Start menu is unchanged
+
+## Out of scope (still later)
+
 - Dynamic permission-filtered menus from API
-- Keyboard-only “menu key” on every control (nice-to-have after A)
+- Keyboard-only “menu key” on every control
 - Replacing Start menu (separate chrome)
+- Full MenuBar extract (CURRENT Phase 8)
 
 ## CURRENT placement
 
-Add as a small chrome slice when scheduling (does not block Phase 3 MSW / CP windows). Natural neighbor of Phase 14 MenuBar extract; icons on menubar can land in B even before full extract.
+Chrome + product wiring are done. MenuBar extract remains CURRENT Phase 8.
 
-## Done when (slice A)
+## Done when
 
 Implemented: `webhemi-ui/src/admin/chrome/ContextMenu/`, `MenuPopup/`, `styles/chrome/_menu.scss`.
 
@@ -89,3 +100,4 @@ Implemented: `webhemi-ui/src/admin/chrome/ContextMenu/`, `MenuPopup/`, `styles/c
 - Separate story (or section) for checkable-only menu: check column, **no** icon column
 - Item model documented here and in component docs
 - No requirement that every command item has an icon; checkable items never show icons
+- Product surfaces open a context menu on right-click; commands run existing actions; menus dismiss on outside click / Escape / scroll
