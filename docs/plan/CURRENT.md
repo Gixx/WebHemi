@@ -2,7 +2,7 @@
 
 > **For new chat sessions:** read this file first.  
 > Detailed ADRs / notes remain under `docs/plan/` for history; **status and next work are only maintained here.**  
-> Last updated: 2026-12-31 (context menu product wiring).
+> Last updated: 2027-01-01 (desktop and explorer Open site context menu).
 
 ---
 
@@ -20,6 +20,7 @@
 - Admin deep links (`?window=` / `?id=`)
 - Context menu chrome (Storybook + ExplorerMenuBar icons)
 - Context menu product wiring: desktop, explorer, Control Panel lists, taskbar — [Admin_Context_Menu.md](./Admin_Context_Menu.md)
+- Desktop site icon and explorer site-root context menus: Open site (new tab, current scheme/port) above Settings
 - Storybook MSW for `/admin/api`
 - RBAC baseline: protected Admin + Site Admin, empty permission seed, voter rewrite
 - Control Panel: Permissions, Roles, Users (full CRUD)

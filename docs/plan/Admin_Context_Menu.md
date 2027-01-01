@@ -72,7 +72,8 @@ Invariant: `checked` / checkbox / radio ⇒ no `icon`. Implementation may type t
 
 Implemented via `useAdminContextMenu` (`webhemi-ui/src/admin/chrome/ContextMenu/useAdminContextMenu.tsx`):
 
-- Desktop empty area (Refresh) and site icon (Open)
+- Desktop empty area (Refresh) and site icon (Open, Open site, Settings)
+- Explorer site-root menu includes Open site (new tab) above Settings
 - Explorer tree, content item, empty pane; trash / media library when those locations apply
 - Control Panel lists: Sites, Hosts, Users, Roles, Permissions (row + empty New)
 - Control Panel icons (Open)
